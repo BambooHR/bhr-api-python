@@ -139,7 +139,7 @@ _MIN_RETRIES = 0
 _MAX_RETRIES = 5
 _DEFAULT_RETRIES = 1
 _DEFAULT_RETRYABLE_STATUS_CODES = [408, 429, 504, 598]
-_SDK_USER_AGENT = "BHR-SDK/1.0.0/Python"
+_SDK_USER_AGENT = "BHR-SDK/2.0.0/Python"
 
 
 class Configuration:
@@ -610,7 +610,7 @@ class Configuration:
             f"OS: {sys.platform}\n"
             f"Python Version: {sys.version}\n"
             "Version of the API: 1.0\n"
-            "SDK Package Version: 1.0.0"
+            "SDK Package Version: 2.0.0"
         )
 
     def get_host_settings(self) -> list[HostSetting]:

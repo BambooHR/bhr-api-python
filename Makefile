@@ -14,7 +14,7 @@ PYTHON ?= python3
 
 # Package information
 PACKAGE_NAME = bamboohr_sdk
-PACKAGE_VERSION = 1.0.0
+PACKAGE_VERSION = 2.0.0
 PROJECT_NAME = bamboohr-sdk
 PACKAGE_URL = https://www.bamboohr.com/
 DEVELOPER_URL = https://github.com/BambooHR/bhr-api-python
