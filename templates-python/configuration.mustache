@@ -459,8 +459,9 @@ conf = {{{packageName}}}.Configuration(
         """Options to pass down to the underlying urllib3 socket
         """
 
-        self.datetime_format = "{{{datetimeFormat}}}"
-        """datetime format
+        # No fractional seconds (the generator's default): the API rejects them with a 400.
+        self.datetime_format = "%Y-%m-%dT%H:%M:%S%z"
+        """datetime format for query, path and header parameters
         """
 
         self.date_format = "{{{dateFormat}}}"

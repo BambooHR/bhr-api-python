@@ -13,6 +13,8 @@ Name | Type | Description | Notes
 **created_at** | **datetime** | ISO 8601 timestamp when the break policy was created | [optional] [readonly] 
 **updated_at** | **datetime** | ISO 8601 timestamp when the break policy was last updated | [optional] [readonly] 
 **deleted_at** | **datetime** | ISO 8601 timestamp when the break policy was deleted | [optional] [readonly] 
+**attestation_required** | **bool** | Whether employees attest their breaks under this policy (Meal &amp; Rest Break Attestation). Omitted from the response when the TIME_MEAL_REST_ATTESTATION release toggle is off for the company. | [optional] 
+**attestation_covered_types** | **List[str]** | The break types employees attest for under this policy, a subset of MEAL and REST; empty when attestation is off. Omitted from the response when the TIME_MEAL_REST_ATTESTATION release toggle is off for the company. | [optional] 
 
 ## Example
 

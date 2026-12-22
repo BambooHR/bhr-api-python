@@ -8,6 +8,7 @@ Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **href** | **str** | The URL for this action | [optional] 
 **fields** | **List[object]** | Fields that can be modified with this action | [optional] 
+**method** | **str** | HTTP method for this action | [optional] 
 
 ## Example
 

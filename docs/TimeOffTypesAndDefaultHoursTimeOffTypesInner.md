@@ -5,7 +5,7 @@
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**id** | **int** | Time off type ID | 
+**id** | **str** | Time off type ID | 
 **name** | **str** | Time off type name | 
 **units** | **str** | Units for time off | 
 **color** | **str** | Hex color code | 

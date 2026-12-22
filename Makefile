@@ -3,6 +3,9 @@
 # Default OpenAPI spec path - defaults to the committed spec; override with OPENAPI_SPEC_PATH=...
 OPENAPI_SPEC_PATH ?= specs/public.yaml
 
+# Generator input derived from OPENAPI_SPEC_PATH by scripts/normalize_spec.py (gitignored)
+NORMALIZED_SPEC_PATH = .sdk-update/normalized-spec.json
+
 # OpenAPI Generator Docker image
 OPENAPI_GENERATOR_IMAGE ?= openapitools/openapi-generator-cli:v7.16.0
 
@@ -45,14 +48,14 @@ generate:
 	@if [ -f ".openapi-generator/FILES" ]; then \
 		cp .openapi-generator/FILES .openapi-generator/FILES.old; \
 	fi
-	@# Resolve spec path for Docker mount (absolute path)
-	$(eval SPEC_ABS := $(shell realpath $(OPENAPI_SPEC_PATH)))
+	@# Rewrite nullable unions the generator can't handle (scratch copy only)
+	$(PYTHON) scripts/normalize_spec.py "$(OPENAPI_SPEC_PATH)" "$(NORMALIZED_SPEC_PATH)"
 	docker run --rm \
 		--user "$(shell id -u):$(shell id -g)" \
 		-v "$(PWD):/local" \
-		-v "$(SPEC_ABS):/tmp/spec.yaml:ro" \
+		-v "$(PWD)/$(NORMALIZED_SPEC_PATH):/tmp/spec.json:ro" \
 		$(OPENAPI_GENERATOR_IMAGE) generate \
-		-i /tmp/spec.yaml \
+		-i /tmp/spec.json \
 		-g python \
 		-t /local/templates-python \
 		-o /local \

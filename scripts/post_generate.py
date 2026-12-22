@@ -7,9 +7,10 @@ Performs the following steps:
     2. Remove PublicAPIApi files (internal-only API)
     3. Strip PublicAPIApi references from FILES manifest and __init__.py files
     4. Format generated code with ruff
-    5. Add custom headers to API documentation
-    6. Sync BambooHRClient convenience accessors with the generated API set
-    7. Clean up obsolete files (compare old vs new FILES manifest)
+    5. Patch generated models (type mismatches, undefined none_type)
+    6. Add custom headers to API documentation
+    7. Sync BambooHRClient convenience accessors with the generated API set
+    8. Clean up obsolete files (compare old vs new FILES manifest)
 
 Usage:
     python scripts/post_generate.py
@@ -95,9 +96,10 @@ def remove_public_api() -> None:
             removed = len(lines) - len(filtered)
             print(f"  Stripped {removed} PublicAPIApi reference(s) from {pyfile.relative_to(PROJECT_ROOT)}")
 
-    # Strip from generated README if it exists
-    readme = DOCS_DIR / "README.md"
-    if readme.exists():
+    # Strip from generated READMEs if they exist
+    for readme in (DOCS_DIR / "README.md", PROJECT_ROOT / "README.md"):
+        if not readme.exists():
+            continue
         content = readme.read_text()
         lines = content.splitlines()
         filtered = [line for line in lines if "PublicAPIApi" not in line and "public_api_api" not in line]
@@ -315,6 +317,23 @@ def fix_model_types() -> None:
     print(f"  {applied}/{total} model patches applied")
 
 
+def remove_undefined_none_type() -> None:
+    """Drop the generator's undefined ``none_type`` from union annotations.
+
+    ``normalize_spec.py`` avoids most of these by collapsing simple nullable
+    unions. The rest (``$ref`` or several non-null members) still come out as
+    ``Foo | none_type | None``, where ``none_type`` is undefined and redundant.
+    """
+    print("Removing undefined none_type annotations...")
+
+    for path in sorted((PACKAGE_DIR / "models").glob("*.py")):
+        content = path.read_text()
+        fixed = content.replace(" | none_type", "")
+        if fixed != content:
+            path.write_text(fixed)
+            print(f"  Fixed: {path.relative_to(PROJECT_ROOT)}")
+
+
 def sync_accessors() -> None:
     """Regenerate BambooHRClient's convenience accessors from the new API set.
 
@@ -396,6 +415,7 @@ def main() -> int:
     remove_public_api()
     format_generated_code()
     fix_model_types()
+    remove_undefined_none_type()
     add_custom_headers_to_docs()
     sync_accessors()
     update_error_docs()

@@ -22,6 +22,7 @@ Name | Type | Description | Notes
 **unavailable_in** | **int** | Minutes until the break becomes unavailable | [optional] [readonly] 
 **available_at** | **datetime** | When the break is or becomes available | [optional] [readonly] 
 **unavailable_at** | **datetime** | When the break is or becomes unavailable | [optional] [readonly] 
+**recording** | **str** | How this break&#39;s time is recorded. EMPLOYEE_CLOCKS means the employee punches it, AUTOMATIC means it is inserted from the policy, and NOT_RECORDED means it is attested only. Returned only when automatic breaks are enabled for the company and the value is known; omitted otherwise. | [optional] [readonly] 
 
 ## Example
 

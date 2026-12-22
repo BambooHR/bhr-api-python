@@ -9,6 +9,8 @@ Name | Type | Description | Notes
 **display_name** | **str** | The display name of the company. | [optional] 
 **address** | [**CompanyInformationAddress**](CompanyInformationAddress.md) |  | [optional] 
 **phone** | **str** | The primary contact phone number of the company. | [optional] 
+**domain** | **str** | The company&#39;s BambooHR subdomain. | [optional] 
+**timezone** | **str** | IANA timezone configured for the company. Null when the company has not set one. | [optional] 
 
 ## Example
 

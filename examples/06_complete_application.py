@@ -33,7 +33,7 @@ import os
 from dataclasses import dataclass, field
 
 from bamboohr_sdk.client import BambooHRClient
-from bamboohr_sdk.exceptions import ApiException, NotFoundException, ServiceException
+from bamboohr_sdk.exceptions import ApiException, ResourceNotFoundException, ServerException
 
 logger = logging.getLogger(__name__)
 
@@ -167,19 +167,19 @@ class OnboardingService:
             OnboardingEmployee with full details.
 
         Raises:
-            NotFoundException: If the employee doesn't exist.
+            ResourceNotFoundException: If the employee doesn't exist.
             ApiException: For other API errors.
         """
         employee = self._client.employees().get_employee(
             id=employee_id,
-            fields="firstName,lastName,department,jobTitle,hireDate,workEmail",
+            fields="firstName,lastName,department,jobTitleName,hireDate,workEmail",
         )
 
         return OnboardingEmployee(
             id=employee_id,
             name=f"{employee.first_name} {employee.last_name}",
             department=employee.department or "",
-            job_title=employee.job_title or "",
+            job_title=employee.job_title_name or "",
             hire_date=employee.hire_date or "",
             work_email=employee.work_email or "",
         )
@@ -191,8 +191,8 @@ class OnboardingService:
         (non-critical data — graceful degradation).
         """
         try:
-            balances = self._client.time_off().time_off_get_time_off_balance(
-                employee_id=int(employee_id),
+            balances = self._client.time_off().get_time_off_balance(
+                employee_id=employee_id,
             )
             return [
                 {
@@ -259,7 +259,7 @@ def main() -> None:
         for emp in report.employees[:5]:
             print(f"  - {emp.name} | {emp.department} | {emp.job_title}")
 
-    except ServiceException as server_error:
+    except ServerException as server_error:
         print(f"Server error: {server_error.reason}")
         if server_error.request_id:
             print(f"Request ID: {server_error.request_id}")
@@ -277,7 +277,7 @@ def main() -> None:
         print(f"  Hire Date:  {details.hire_date}")
         print(f"  Email:      {details.work_email}")
 
-    except NotFoundException:
+    except ResourceNotFoundException:
         print("  Employee not found")
     except ApiException as api_error:
         print(f"  Error: {api_error.reason}")

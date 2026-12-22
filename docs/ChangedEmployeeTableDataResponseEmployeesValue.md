@@ -5,8 +5,8 @@
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**last_changed** | **datetime** | ISO 8601 timestamp of the last change for this employee. | [optional] 
-**rows** | **List[Dict[str, ChangedEmployeeTableDataResponseEmployeesValueRowsInnerValue]]** | The table rows for this employee. | [optional] 
+**last_changed** | **datetime** | ISO 8601 timestamp of the most recent change to any data for this employee, including automated changes. | [optional] 
+**rows** | **List[Dict[str, object]]** | The table rows for this employee. | [optional] 
 
 ## Example
 

@@ -16,6 +16,8 @@ Name | Type | Description | Notes
 **end_date** | **date** | The date the benefit plan ends (YYYY-MM-DD), or null if ongoing. | [optional] 
 **allows_catch_up** | **bool** | Whether the plan allows catch-up contributions (e.g., for HSA plans for employees 55+), or null if not applicable to this plan type. | [optional] 
 **allows_super_catch_up** | **bool** | Whether the plan allows super catch-up contributions, or null if not applicable to this plan type. | [optional] 
+**is_draft** | **bool** | Whether the plan is still in a draft (not yet published) state. | [optional] 
+**editable** | **bool** | Whether the plan can be edited. False when the plan has any active, archived, or future enrollments. | [optional] 
 
 ## Example
 

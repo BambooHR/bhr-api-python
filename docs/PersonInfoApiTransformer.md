@@ -5,7 +5,7 @@
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**employee_id** | **int** | Employee ID | [optional] 
+**employee_id** | **int** | Internal employee ID | [optional] 
 **user_id** | **int** | User ID | [optional] 
 **display_first_name** | **str** | Display first name | [optional] 
 **last_name** | **str** | Last name | [optional] 

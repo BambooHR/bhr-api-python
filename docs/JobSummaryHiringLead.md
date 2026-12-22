@@ -6,7 +6,7 @@ The hiring lead for this job opening
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**employee_id** | **int** | Employee ID | [optional] 
+**employee_id** | **int** | Internal employee ID | [optional] 
 **first_name** | **str** | First name | [optional] 
 **last_name** | **str** | Last name | [optional] 
 **avatar** | **str** | URL to avatar image | [optional] 
