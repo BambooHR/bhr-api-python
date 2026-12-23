@@ -6,7 +6,7 @@
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **id** | **int** | The ID of the training record. | [optional] 
-**employee_id** | **str** | The ID of the employee associated with the training, returned as a string. | [optional] 
+**employee_id** | **str** | The internal employee ID of the employee associated with the training, returned as a string. | [optional] 
 **completed** | **date** | Completed is a date in the format yyyy-mm-dd. | [optional] 
 **notes** | **str** | Notes left on the training record. Null when not set. | [optional] 
 **instructor** | **str** | Name of the instructor. Null when not set or when disabled by company training settings. | [optional] 

@@ -15,6 +15,9 @@ Name | Type | Description | Notes
 **availability_max_hours_worked** | **float** | Maximum hours that can be worked before the break must be taken | [optional] 
 **availability_start_time** | **str** | Earliest time the break can be taken (HH:MM format) | [optional] 
 **availability_end_time** | **str** | Latest time the break can be taken (HH:MM format) | [optional] 
+**recording** | **str** | How this break&#39;s time is recorded. Any caller with break-edit permission can set it. For a new break, omitting it stores EMPLOYEE_CLOCKS. On an existing break, omitting it preserves its current recording. AUTOMATIC is accepted only when the break&#39;s availabilityType is time_of_day or hours_worked; AUTOMATIC on an anytime break is rejected with a validation error. NOT_RECORDED is rejected with a validation error while automatic breaks are enabled. While they are not enabled, a sent recording is ignored: a new break stores EMPLOYEE_CLOCKS and an existing break keeps its current recording, except an anytime break stored as AUTOMATIC, which is stored as EMPLOYEE_CLOCKS. The automatic key is not read. | [optional] 
+**type** | **str** | The kind of break for Meal &amp; Rest Break Attestation. Absent keeps an existing break&#39;s stored type and stores UNASSIGNED for a new one. Ignored on input when the TIME_MEAL_REST_ATTESTATION release toggle is off for the company. | [optional] 
+**can_start_after** | **float** | Hours that must be worked before an hours_worked break may start (Can start after). Only on hours_worked breaks and not later than availabilityMinHoursWorked; null or absent means no floor (a sync or replace is a full replacement, so an absent key stores null). Ignored on input when the TIME_MEAL_REST_ATTESTATION release toggle is off for the company. | [optional] 
 
 ## Example
 

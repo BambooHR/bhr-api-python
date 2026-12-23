@@ -25,11 +25,13 @@ Usage:
 """
 
 import os
+from datetime import date, datetime, timezone
 
 from bamboohr_sdk.client import BambooHRClient
-from bamboohr_sdk.exceptions import ApiException, NotFoundException
+from bamboohr_sdk.exceptions import ApiException, ResourceNotFoundException
 from bamboohr_sdk.models import (
     Employee,
+    EmployeeOptionalField,
     NewWebHook,
     PostNewEmployee,
     RequestCustomReport,
@@ -81,12 +83,8 @@ try:
         first_name="Jane",
         last_name="Smith",
     )
-    response = client.employees().add_employee(post_new_employee=new_employee)
-    print(f"  Created successfully (status {response.status_code})")
-
-    # The new employee's ID is typically in the Location header
-    location = response.headers.get("Location", "")
-    employee_id = location.rstrip("/").split("/")[-1] if location else None
+    created_employee = client.employees().create_employee(post_new_employee=new_employee)
+    employee_id = created_employee.id
     print(f"  New employee ID: {employee_id}")
 
 except ApiException as api_error:
@@ -122,15 +120,14 @@ if employee_id:
 # --- List with pagination ---
 print("\nListing employees with pagination...")
 try:
-    result = client.employees().get_employees_list(
-        fields="firstName,lastName,department",
+    # Name, job title and status are always returned; request other fields explicitly
+    result = client.employees().list_employees(
+        fields=[EmployeeOptionalField.DEPARTMENTNAME],
     )
-    data = result.data or []
-    print(f"  Page contains {len(data)} employees")
+    print(f"  Page contains {len(result.data)} employees")
 
-    # Pagination info is in the _links and meta fields
-    if result.meta:
-        print(f"  Total count: {result.meta.total_count}")
+    # Pagination info is in the links and meta fields
+    print(f"  Total count: {result.meta.total}")
 
 except ApiException as api_error:
     print(f"  List failed: {api_error.reason}")
@@ -145,7 +142,7 @@ print("\n=== 3. Time Off Requests ===\n")
 # --- List time off types ---
 print("Available time off types:")
 try:
-    types_response = client.time_off().get_time_off_types()
+    types_response = client.time_off().list_time_off_types()
     time_off_types = types_response.time_off_types or []
     for tot in time_off_types[:5]:
         print(f"  - {tot.name} (ID: {tot.id})")
@@ -158,16 +155,16 @@ print("\nCreating a time off request...")
 try:
     time_off_request = TimeOffRequest(
         status="requested",
-        start="2026-07-01",
-        end="2026-07-05",
-        time_off_type_id=1,  # Use an actual type ID from the list above
+        start=date(2026, 7, 1),
+        end=date(2026, 7, 3),
+        time_off_type_id="1",  # Use an actual type ID from the list above
         dates=[
-            TimeOffRequestDatesInner(ymd="2026-07-01", amount=8),
-            TimeOffRequestDatesInner(ymd="2026-07-02", amount=8),
-            TimeOffRequestDatesInner(ymd="2026-07-03", amount=8),
+            TimeOffRequestDatesInner(ymd=date(2026, 7, 1), amount=8),
+            TimeOffRequestDatesInner(ymd=date(2026, 7, 2), amount=8),
+            TimeOffRequestDatesInner(ymd=date(2026, 7, 3), amount=8),
         ],
     )
-    client.time_off().time_off_add_a_time_off_request(
+    client.time_off().create_time_off_request(
         employee_id="0",
         time_off_request=time_off_request,
     )
@@ -179,11 +176,12 @@ except ApiException as api_error:
 # --- Who's out ---
 print("\nWho's out this week:")
 try:
-    response = client.time_off().get_a_list_of_who_is_out(
-        start="2026-03-10",
-        end="2026-03-14",
+    entries = client.time_off().list_whos_out(
+        start=date(2026, 3, 10),
+        end=date(2026, 3, 14),
     )
-    print(f"  Response status: {response.status_code}")
+    for entry in entries[:5]:
+        print(f"  - {entry.name}: {entry.start} to {entry.end}")
 
 except ApiException as api_error:
     print(f"  Error: {api_error.reason}")
@@ -209,7 +207,7 @@ try:
         format="JSON",
         request_custom_report=report_request,
     )
-    print(f"  Report status: {report_response.status_code}")
+    print(f"  Report contains {len(report_response.employees or [])} employees")
 
 except ApiException as api_error:
     print(f"  Error: {api_error.reason}")
@@ -218,12 +216,12 @@ except ApiException as api_error:
 print("\nRunning a saved company report...")
 try:
     saved_report = client.reports().get_company_report(
-        id="1",  # Use an actual report ID
+        id=1,  # Use an actual report ID
         format="JSON",
     )
-    print(f"  Report status: {saved_report.status_code}")
+    print(f"  Report contains {len(saved_report.employees or [])} employees")
 
-except NotFoundException:
+except ResourceNotFoundException:
     print("  Report not found (use a valid report ID)")
 except ApiException as api_error:
     print(f"  Error: {api_error.reason}")
@@ -239,7 +237,7 @@ print("\n=== 5. Employee Files ===\n")
 print("Listing employee files...")
 try:
     files_response = client.employee_files().list_employee_files(id="0")
-    print(f"  Response status: {files_response.status_code}")
+    print(f"  Found {len(files_response.categories or [])} file categories")
 
 except ApiException as api_error:
     print(f"  Error: {api_error.reason}")
@@ -247,7 +245,12 @@ except ApiException as api_error:
 # --- Upload a file ---
 # print("\nUploading a file...")
 # try:
-#     client.employee_files().upload_employee_file(id="123")
+#     client.employee_files().upload_employee_file(
+#         id="123",
+#         file_name="offer-letter.pdf",
+#         category=1,  # Use an actual file category ID
+#         file="/path/to/offer-letter.pdf",
+#     )
 #     print("  File uploaded successfully")
 # except ApiException as api_error:
 #     print(f"  Error: {api_error.reason}")
@@ -262,7 +265,7 @@ print("\n=== 6. Webhooks ===\n")
 # --- List webhooks ---
 print("Listing webhooks...")
 try:
-    webhooks = client.webhooks().get_webhook_list()
+    webhooks = client.webhooks().list_webhooks()
     webhook_list = webhooks.webhooks or []
     print(f"  Found {len(webhook_list)} webhooks")
     for wh in webhook_list[:5]:
@@ -281,7 +284,7 @@ try:
         format="json",
         include_company_domain=True,
     )
-    created = client.webhooks().post_webhook(new_web_hook=new_webhook)
+    created = client.webhooks().create_webhook(new_web_hook=new_webhook)
     print(f"  Created webhook: {created.name} (ID: {created.id})")
 
     # The response includes a private key for verifying webhook signatures
@@ -295,7 +298,7 @@ except ApiException as api_error:
 # --- Get available fields ---
 print("\nAvailable webhook monitor fields:")
 try:
-    fields = client.webhooks().get_monitor_fields()
+    fields = client.webhooks().list_monitor_fields()
     field_list = fields.fields or []
     for field in field_list[:10]:
         print(f"  - {field.name} ({field.alias})")
@@ -315,11 +318,11 @@ print("\n=== 7. Tabular Data ===\n")
 # --- Read table rows ---
 print("Reading job history table...")
 try:
-    table_data = client.tabular_data().get_employee_table_row(
+    table_rows = client.employee_tables().get_employee_table_data(
         id="0",
         table="jobInfo",
     )
-    print(f"  Response status: {table_data.status_code}")
+    print(f"  Found {len(table_rows)} row(s)")
 
 except ApiException as api_error:
     print(f"  Error: {api_error.reason}")
@@ -327,11 +330,11 @@ except ApiException as api_error:
 # --- Get changed table data ---
 print("\nGetting recently changed table data...")
 try:
-    changes = client.tabular_data().get_changed_employee_table_data(
+    changes = client.change_tracking().get_changed_employee_table_data(
         table="jobInfo",
-        since="2026-01-01T00:00:00Z",
+        since=datetime(2026, 1, 1, tzinfo=timezone.utc),
     )
-    print(f"  Response status: {changes.status_code}")
+    print(f"  Changed employees: {len(changes.employees or {})}")
 
 except ApiException as api_error:
     print(f"  Error: {api_error.reason}")

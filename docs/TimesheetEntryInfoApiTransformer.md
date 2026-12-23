@@ -16,6 +16,7 @@ Name | Type | Description | Notes
 **note** | **str** | Note | [optional] 
 **project_info** | [**ProjectInfoApiTransformer**](ProjectInfoApiTransformer.md) |  | [optional] 
 **break_info** | [**TimesheetEntryInfoApiTransformerBreakInfo**](TimesheetEntryInfoApiTransformerBreakInfo.md) |  | [optional] 
+**break_entry_source** | **str** | How the break was created: AUTOMATIC when the system inserted the complete break, MANUAL when a person entered it, for the whole logical break even when this entry is one fragment of it. Null when the entry is not a break. It is not the person who last edited the break and does not follow the policy&#39;s current setting. Read-only. | [optional] 
 
 ## Example
 

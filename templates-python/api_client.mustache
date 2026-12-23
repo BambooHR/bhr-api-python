@@ -16,8 +16,9 @@ import tempfile
 import uuid
 
 from urllib.parse import quote
-from typing import Tuple, Optional, List, Dict, Union
-from pydantic import SecretStr
+from types import UnionType
+from typing import Annotated, Any, Tuple, Optional, List, Dict, Union, get_args, get_origin
+from pydantic import BaseModel, SecretStr
 {{#tornado}}
 import tornado.gen
 {{/tornado}}
@@ -41,6 +42,63 @@ from {{packageName}}.exceptions import (
 logger = logging.getLogger("{{packageName}}")
 
 RequestSerialized = Tuple[str, str, Dict[str, str], Optional[str], List[str]]
+
+def _repair_response(data: Any, annotation: Any) -> Any:
+    """Convert known server/spec mismatches in response data to the documented types.
+
+    The API sends some integers as strings, and empty objects and unset values as
+    ``[]``. It also sends some lists bare where the spec wraps them in an object.
+    Anything else is returned unchanged.
+
+    :param data: decoded JSON value.
+    :param annotation: type the value is documented to have.
+    :return: the converted value.
+    """
+    while get_origin(annotation) is Annotated:
+        annotation = get_args(annotation)[0]
+
+    if get_origin(annotation) in (Union, UnionType):
+        members = get_args(annotation)
+        others = [member for member in members if member is not type(None)]
+        if len(others) != 1:
+            return data
+        if data is None:
+            return None
+        repaired = _repair_response(data, others[0])
+        # An empty list still standing in for something else means "not set"
+        is_list = (get_origin(others[0]) or others[0]) in (list, object, Any)
+        return None if repaired == [] and not is_list and len(others) < len(members) else repaired
+
+    origin = get_origin(annotation) or annotation
+    if origin is int:
+        is_integer = isinstance(data, str) and re.fullmatch(r"-?[0-9]+", data)
+        return int(data) if is_integer else data
+    if origin is list:
+        item_type = (get_args(annotation) or (Any,))[0]
+        return [_repair_response(item, item_type) for item in data] if isinstance(data, list) else data
+    if origin is dict:
+        if data == []:
+            return {}
+        value_type = (get_args(annotation) or (Any, Any))[1]
+        if isinstance(data, dict):
+            return {key: _repair_response(value, value_type) for key, value in data.items()}
+        return data
+
+    # oneOf/anyOf wrappers choose their own type, so their data is left alone
+    if not (isinstance(origin, type) and issubclass(origin, BaseModel)) or "actual_instance" in origin.model_fields:
+        return data
+    fields = {field.alias or name: field.annotation for name, field in origin.model_fields.items()}
+    if isinstance(data, list) and data and len(fields) == 1:
+        name, field_type = next(iter(fields.items()))
+        if any(get_origin(member) is list for member in (field_type, *get_args(field_type))):
+            data = {name: data}
+    if not isinstance(data, dict):
+        return data
+    return {
+        key: _repair_response(value, fields[key]) if key in fields else value
+        for key, value in data.items()
+    }
+
 
 class ApiClient:
     """Generic API client for OpenAPI client library builds.
@@ -506,6 +564,9 @@ class ApiClient:
                 m = re.match(r'Dict\[([^,]*), (.*)]', klass)
                 assert m is not None, "Malformed Dict type definition"
                 sub_kls = m.group(2)
+                if data == []:
+                    # The API encodes an empty map as an empty list
+                    return {}
                 return {k: self.__deserialize(v, sub_kls)
                         for k, v in data.items()}
 
@@ -676,6 +737,11 @@ class ApiClient:
     ) -> None:
         """Updates header and query params based on authentication setting.
 
+        If the client has none of the endpoint's documented credentials, the
+        credentials it does have are sent and the server decides: the spec lists
+        many endpoints as OAuth-only that also accept an API key. Endpoints
+        documented as needing no authentication are never sent credentials.
+
         :param headers: Header parameters dict to be updated.
         :param queries: Query parameters tuple list to be updated.
         :param auth_settings: Authentication setting identifiers list.
@@ -699,17 +765,17 @@ class ApiClient:
                 request_auth
             )
         else:
-            for auth in auth_settings:
-                auth_setting = self.configuration.auth_settings().get(auth)
-                if auth_setting:
-                    self._apply_auth_params(
-                        headers,
-                        queries,
-                        resource_path,
-                        method,
-                        body,
-                        auth_setting
-                    )
+            configured = self.configuration.auth_settings()
+            matching = [configured[auth] for auth in auth_settings if auth in configured]
+            for auth_setting in matching or configured.values():
+                self._apply_auth_params(
+                    headers,
+                    queries,
+                    resource_path,
+                    method,
+                    body,
+                    auth_setting
+                )
 
     def _apply_auth_params(
         self,
@@ -867,4 +933,11 @@ class ApiClient:
         :return: model object.
         """
 
-        return klass.from_dict(data)
+        try:
+            return klass.from_dict(data)
+        except (ValueError, TypeError, AttributeError):
+            repaired = _repair_response(data, klass)
+            if repaired == data:
+                raise
+            logger.debug("Response did not match %s; retrying with converted values", klass.__name__)
+            return klass.from_dict(repaired)

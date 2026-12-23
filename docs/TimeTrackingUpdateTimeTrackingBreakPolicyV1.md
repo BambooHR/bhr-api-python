@@ -9,6 +9,8 @@ Name | Type | Description | Notes
 **name** | **str** | Name of the break policy | [optional] 
 **description** | **str** | Optional description of the break policy | [optional] 
 **all_employees_assigned** | **bool** | Whether all employees are assigned to this break policy | [optional] 
+**attestation_required** | **bool** | Whether employees attest their breaks under this policy (Meal &amp; Rest Break Attestation). Requires at least one covered type and one attestable break. Ignored on input when the TIME_MEAL_REST_ATTESTATION release toggle is off for the company. | [optional] 
+**attestation_covered_types** | **List[str]** | The break types employees attest for under this policy, a subset of MEAL and REST; an empty list clears them. Ignored on input when the TIME_MEAL_REST_ATTESTATION release toggle is off for the company. | [optional] 
 
 ## Example
 

@@ -7,7 +7,7 @@ Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **id** | **str** | The employee ID. | [optional] 
 **action** | **str** | The type of change: Inserted, Updated, or Deleted. | [optional] 
-**last_changed** | **datetime** | ISO 8601 timestamp of the last change. | [optional] 
+**last_changed** | **datetime** | ISO 8601 timestamp of the most recent change to any data for this employee, including automated changes. | [optional] 
 
 ## Example
 

@@ -50,7 +50,15 @@ make classify-semver OLD=specs/public.yaml NEW=/tmp/new.yaml APPLY=true  # Class
 
 # SDK Generation Pipeline
 
-The SDK is auto-generated from `specs/public.yaml` using OpenAPI Generator. `make generate` runs the generator then calls `scripts/post_generate.py` for cleanup.
+The SDK is auto-generated from `specs/public.yaml` using OpenAPI Generator. `make generate` first runs `scripts/normalize_spec.py`, then the generator, then `scripts/post_generate.py` for cleanup.
+
+`normalize_spec.py` rewrites nullable unions (`oneOf: [X, null]`) to `type: [X, null]` in a gitignored scratch copy, because the generator turns the former into models that reference an undefined `none_type`. It also reshapes two other patterns that generate models which raise on valid responses (see its docstring). `specs/public.yaml` itself always stays identical to the published spec.
+
+`templates-python/api_client.mustache` handles places where the live API differs from the spec:
+configured credentials are sent even when the endpoint documents only another scheme, and a
+response that fails validation is retried after `_repair_response()` converts known mismatches
+(integers sent as strings, `[]` for empty/unset values, unwrapped lists). `configuration.mustache`
+fixes the query datetime format to omit fractional seconds, which the API rejects.
 
 **Semver classification** (`scripts/classify_semver.sh`) — compares two OpenAPI specs using `oasdiff` and outputs a bump level (`major` / `minor` / `patch` / `none`). Used in the automated release pipeline (epic SPN-2923).
 
@@ -66,6 +74,7 @@ Classification rules (highest wins):
 - changelog level 2 (WARN) → **minor**
 - changelog level 1 (INFO) additive/unknown → **minor**; deprecations only → **patch**
 - `--apply` bumps `pyproject.toml` for all levels including major
+- After changing the version in `pyproject.toml`, run `make generate` and `make format`: the version is compiled into the SDK (`tests/test_version.py` checks this)
 
 `scripts/oasdiff-severity-levels.txt` suppresses scope-change noise (~34 false-positive entries on every diff). Do NOT add `#` comments to this file — oasdiff will reject it. See `scripts/README.md` for full research notes.
 

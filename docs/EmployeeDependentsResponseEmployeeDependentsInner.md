@@ -6,7 +6,7 @@
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **id** | **str** | The unique ID of the dependent record. | [optional] 
-**employee_id** | **str** | The ID of the employee this dependent belongs to. | [optional] 
+**employee_id** | **str** | The internal employee ID of the employee this dependent belongs to. | [optional] 
 **first_name** | **str** | The dependent&#39;s first name. | [optional] 
 **middle_name** | **str** | The dependent&#39;s middle name. Null if not set. | [optional] 
 **last_name** | **str** | The dependent&#39;s last name. | [optional] 
@@ -22,8 +22,8 @@ Name | Type | Description | Notes
 **zip_code** | **str** | The dependent&#39;s ZIP or postal code. Null if not set. | [optional] 
 **home_phone** | **str** | The dependent&#39;s home phone number. Null if not set. | [optional] 
 **country** | **str** | The dependent&#39;s country as a full name (e.g. \&quot;United States\&quot;). Null if not set. | [optional] 
-**is_us_citizen** | **str** | Whether the dependent is a US citizen. \&quot;yes\&quot; or \&quot;no\&quot;. | [optional] 
-**is_student** | **str** | Whether the dependent is currently a student. \&quot;yes\&quot; or \&quot;no\&quot;. | [optional] 
+**is_us_citizen** | **str** | Whether the dependent is a US citizen. \&quot;yes\&quot; or \&quot;no\&quot;. Null if not set. | [optional] 
+**is_student** | **str** | Whether the dependent is currently a student. \&quot;yes\&quot; or \&quot;no\&quot;. Null if not set. | [optional] 
 
 ## Example
 

@@ -5,6 +5,8 @@
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
+**currency** | **str** |  | 
+**value** | **str** |  | 
 
 ## Example
 

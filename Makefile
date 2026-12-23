@@ -3,6 +3,9 @@
 # Default OpenAPI spec path - defaults to the committed spec; override with OPENAPI_SPEC_PATH=...
 OPENAPI_SPEC_PATH ?= specs/public.yaml
 
+# Generator input derived from OPENAPI_SPEC_PATH by scripts/normalize_spec.py (gitignored)
+NORMALIZED_SPEC_PATH = .sdk-update/normalized-spec.json
+
 # OpenAPI Generator Docker image
 OPENAPI_GENERATOR_IMAGE ?= openapitools/openapi-generator-cli:v7.16.0
 
@@ -11,7 +14,8 @@ PYTHON ?= python3
 
 # Package information
 PACKAGE_NAME = bamboohr_sdk
-PACKAGE_VERSION = 1.0.0
+# Read from pyproject.toml so that a version bump there reaches the generated code
+PACKAGE_VERSION := $(shell sed -n 's/^version = "\(.*\)"/\1/p' pyproject.toml)
 PROJECT_NAME = bamboohr-sdk
 PACKAGE_URL = https://www.bamboohr.com/
 DEVELOPER_URL = https://github.com/BambooHR/bhr-api-python
@@ -41,18 +45,22 @@ generate:
 		echo "Please specify the correct path with OPENAPI_SPEC_PATH=/path/to/spec.yaml"; \
 		exit 1; \
 	fi
+	@if [ -z "$(PACKAGE_VERSION)" ]; then \
+		echo "Error: could not read the version from pyproject.toml"; \
+		exit 1; \
+	fi
 	@# Backup the current FILES manifest for cleanup comparison
 	@if [ -f ".openapi-generator/FILES" ]; then \
 		cp .openapi-generator/FILES .openapi-generator/FILES.old; \
 	fi
-	@# Resolve spec path for Docker mount (absolute path)
-	$(eval SPEC_ABS := $(shell realpath $(OPENAPI_SPEC_PATH)))
+	@# Rewrite nullable unions the generator can't handle (scratch copy only)
+	$(PYTHON) scripts/normalize_spec.py "$(OPENAPI_SPEC_PATH)" "$(NORMALIZED_SPEC_PATH)"
 	docker run --rm \
 		--user "$(shell id -u):$(shell id -g)" \
 		-v "$(PWD):/local" \
-		-v "$(SPEC_ABS):/tmp/spec.yaml:ro" \
+		-v "$(PWD)/$(NORMALIZED_SPEC_PATH):/tmp/spec.json:ro" \
 		$(OPENAPI_GENERATOR_IMAGE) generate \
-		-i /tmp/spec.yaml \
+		-i /tmp/spec.json \
 		-g python \
 		-t /local/templates-python \
 		-o /local \

@@ -11,6 +11,8 @@ Name | Type | Description | Notes
 **all_employees_assigned** | **bool** | Whether all employees are assigned to this break policy | [optional] 
 **breaks** | [**List[TimeTrackingCreateOrUpdateTimeTrackingBreakWithoutPolicyV1]**](TimeTrackingCreateOrUpdateTimeTrackingBreakWithoutPolicyV1.md) | Collection of time tracking breaks to create or update without a policy | [optional] 
 **employee_ids** | **List[int]** | The employees that should be assigned to this policy | [optional] 
+**attestation_required** | **bool** | Whether employees attest their breaks under this policy (Meal &amp; Rest Break Attestation). Requires at least one covered type and one attestable break. Defaults to false. Ignored on input when the TIME_MEAL_REST_ATTESTATION release toggle is off for the company. | [optional] 
+**attestation_covered_types** | **List[str]** | The break types employees attest for under this policy, a subset of MEAL and REST. Ignored on input when the TIME_MEAL_REST_ATTESTATION release toggle is off for the company. | [optional] 
 
 ## Example
 

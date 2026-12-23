@@ -6,7 +6,7 @@
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **id** | **str** | Filter identifier based on goal status. | [optional] 
-**name** | **str** | Display name of the filter | [optional] 
+**name** | **str** | Display name of the filter, translated to the language in the Accept-Language header. Use &#x60;id&#x60; for logic. | [optional] 
 **count** | **int** | Number of goals matching this filter | [optional] 
 **actions** | [**GoalFiltersV11FiltersInnerActions**](GoalFiltersV11FiltersInnerActions.md) |  | [optional] 
 

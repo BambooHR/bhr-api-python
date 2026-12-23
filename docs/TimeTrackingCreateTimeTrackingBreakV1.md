@@ -15,6 +15,9 @@ Name | Type | Description | Notes
 **availability_max_hours_worked** | **float** | Maximum hours that can be worked before the break must be taken | [optional] 
 **availability_start_time** | **str** | Earliest time the break can be taken (HH:MM format) | [optional] 
 **availability_end_time** | **str** | Latest time the break can be taken (HH:MM format) | [optional] 
+**recording** | **str** | How this break&#39;s time is recorded. Any caller with break-edit permission can set it. Omitting it on a new break stores EMPLOYEE_CLOCKS. AUTOMATIC is accepted only when availabilityType is time_of_day or hours_worked; AUTOMATIC on an anytime break is rejected with a validation error. NOT_RECORDED is rejected with a validation error while automatic breaks are enabled. While automatic breaks are not enabled for the company, a sent value is ignored and the break stores EMPLOYEE_CLOCKS. The automatic key is not read. | [optional] 
+**type** | **str** | The kind of break for Meal &amp; Rest Break Attestation. Absent stores UNASSIGNED. Ignored on input when the TIME_MEAL_REST_ATTESTATION release toggle is off for the company. | [optional] 
+**can_start_after** | **float** | Hours that must be worked before an hours_worked break may start (Can start after). Only on hours_worked breaks and not later than availabilityMinHoursWorked; null or absent means no floor. Ignored on input when the TIME_MEAL_REST_ATTESTATION release toggle is off for the company. | [optional] 
 
 ## Example
 

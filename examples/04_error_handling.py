@@ -239,7 +239,7 @@ def get_employee_photo_url(client: BambooHRClient, employee_id: str) -> str | No
     Photos are non-critical — the UI can show a placeholder instead.
     """
     try:
-        client.photos().get_employee_photo(id=employee_id, size="small")
+        client.photos().get_employee_photo(employee_id=int(employee_id), size="small")
         return f"https://{company}.bamboohr.com/employees/photos/?h={employee_id}"
     except ResourceNotFoundException:
         return None  # No photo uploaded — use placeholder
