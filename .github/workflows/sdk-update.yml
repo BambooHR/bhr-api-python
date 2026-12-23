@@ -266,7 +266,12 @@ jobs:
         id: bump
         env:
           LEVEL: ${{ steps.classify.outputs.level }}
-        run: python scripts/bump_version.py "$LEVEL"
+        # Regenerate afterwards: the version is compiled into the SDK
+        # (__version__, User-Agent) from pyproject.toml.
+        run: |
+          python scripts/bump_version.py "$LEVEL"
+          make generate
+          make format
 
       # ----- Compute "since last review" delta ------------------------------
       - name: Compute delta vs existing auto/sdk-update branch

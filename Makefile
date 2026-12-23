@@ -14,7 +14,8 @@ PYTHON ?= python3
 
 # Package information
 PACKAGE_NAME = bamboohr_sdk
-PACKAGE_VERSION = 2.0.0
+# Read from pyproject.toml so that a version bump there reaches the generated code
+PACKAGE_VERSION := $(shell sed -n 's/^version = "\(.*\)"/\1/p' pyproject.toml)
 PROJECT_NAME = bamboohr-sdk
 PACKAGE_URL = https://www.bamboohr.com/
 DEVELOPER_URL = https://github.com/BambooHR/bhr-api-python
@@ -42,6 +43,10 @@ generate:
 	@if [ ! -f "$(OPENAPI_SPEC_PATH)" ]; then \
 		echo "Error: OpenAPI spec file not found at $(OPENAPI_SPEC_PATH)"; \
 		echo "Please specify the correct path with OPENAPI_SPEC_PATH=/path/to/spec.yaml"; \
+		exit 1; \
+	fi
+	@if [ -z "$(PACKAGE_VERSION)" ]; then \
+		echo "Error: could not read the version from pyproject.toml"; \
 		exit 1; \
 	fi
 	@# Backup the current FILES manifest for cleanup comparison

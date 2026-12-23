@@ -74,6 +74,7 @@ Classification rules (highest wins):
 - changelog level 2 (WARN) → **minor**
 - changelog level 1 (INFO) additive/unknown → **minor**; deprecations only → **patch**
 - `--apply` bumps `pyproject.toml` for all levels including major
+- After changing the version in `pyproject.toml`, run `make generate` and `make format`: the version is compiled into the SDK (`tests/test_version.py` checks this)
 
 `scripts/oasdiff-severity-levels.txt` suppresses scope-change noise (~34 false-positive entries on every diff). Do NOT add `#` comments to this file — oasdiff will reject it. See `scripts/README.md` for full research notes.
 
